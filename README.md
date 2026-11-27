@@ -55,11 +55,12 @@ Everything runs locally on your machine. Only `lxml` is required; nothing is sen
 
 ```
 SKILL.md                       agent instructions + translation rules
-scripts/extract_segments.py    EPUB → batches
+scripts/extract_segments.py    EPUB / PDF → batches
 scripts/check_progress.py      progress / validation
 scripts/build_epub.py          batches + translations → EPUB
+scripts/build_pdf.py           batches + translations → PDF
 references/translation-style.md
-references/edge-cases.md
+references/edge-cases.md       incl. PDF-specific limits
 ```
 
 ## License

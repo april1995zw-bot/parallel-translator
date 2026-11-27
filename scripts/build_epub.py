@@ -206,6 +206,9 @@ def main():
     work = Path(args.workdir)
     src = work / "src"
     manifest = json.loads((work / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("source_format") == "pdf":
+        sys.exit("This workdir was extracted from a PDF. "
+                 "Use build_pdf.py to produce a parallel PDF.")
     segments = load_segments(work)
     translations = load_translations(work)
 

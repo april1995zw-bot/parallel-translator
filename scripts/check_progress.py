@@ -77,7 +77,8 @@ def main():
         for p in problems[:30]:
             print("  ! " + p)
     if not pending and not problems:
-        print("All batches translated. Run build_epub.py.")
+        builder = "build_pdf.py" if manifest.get("source_format") == "pdf" else "build_epub.py"
+        print(f"All batches translated. Run {builder}.")
     sys.exit(1 if problems else 0)
 
 

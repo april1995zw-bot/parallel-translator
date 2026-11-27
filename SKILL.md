@@ -1,16 +1,20 @@
 ---
 name: epub-parallel-translator
-description: Translate a foreign-language EPUB ebook into a paragraph-by-paragraph parallel-text EPUB (source paragraph on top, translation directly below), preserving all images, chapters, table of contents and formatting. Default target language is Simplified Chinese (zh-CN); any source language is supported. Use when the user gives you an .epub file (or asks how to) and wants it translated, made bilingual, or turned into a side-by-side / 对照 reading edition.
+description: Translate a foreign-language EPUB ebook or PDF document into a paragraph-by-paragraph parallel-text edition - EPUB sources produce a parallel EPUB, PDF sources produce a parallel PDF (source paragraph on top, translation directly below, all headings and structure preserved). Default target language is Simplified Chinese (zh-CN); any source language is supported. Use when the user gives you an .epub or .pdf file (or asks how to) and wants it translated, made bilingual, or turned into a side-by-side / 对照 reading edition.
 ---
 
 # EPUB Parallel Translator
 
-Turn `book.epub` into `book.parallel.epub` where every paragraph is followed by its translation.
-The scripts handle all EPUB surgery (unpack, segment, re-insert, re-zip). You only translate text.
+Turn `book.epub` into `book.parallel.epub`, or `article.pdf` into `article.parallel.pdf`, where every
+paragraph is followed by its translation. The scripts handle all the unpacking, segmentation,
+re-insertion and typesetting. You only translate text.
 
 ## Requirements
 
-- Python 3.8+ and `lxml` (`pip install lxml`). Nothing else.
+- Python 3.8+ and `lxml` (`pip install lxml`). Needed for all sources.
+- PDF sources additionally need `pymupdf` (`pip install pymupdf`) for extraction
+  and `weasyprint` (`pip install weasyprint`; on macOS also `brew install pango`)
+  for the final typesetting step.
 - Scripts live in `scripts/` next to this file. Call them with their full path.
 
 ## Workflow
@@ -18,11 +22,19 @@ The scripts handle all EPUB surgery (unpack, segment, re-insert, re-zip). You on
 ### 1. Extract
 
 ```bash
-python3 scripts/extract_segments.py BOOK.epub WORK --batch-chars 6000
+python3 scripts/extract_segments.py BOOK.epub|BOOK.pdf WORK --batch-chars 6000
 ```
 
-This creates `WORK/batches/batch_001.json ...` (source text) and an empty `WORK/translations/`.
-Read `WORK/manifest.json` to see chapter list, total segments and batch count. Tell the user the size (segments / batches) before starting; a 300-page novel is roughly 3,000–5,000 segments and 60–120 batches.
+Auto-detects the source format by extension. Both paths create `WORK/batches/batch_001.json ...`
+and an empty `WORK/translations/`. Read `WORK/manifest.json` to see the format, chapter/file
+list (EPUB) or page count (PDF), total segments and batch count. Tell the user the size
+(segments / batches) before starting; a 300-page novel is roughly 3,000–5,000 segments and
+60–120 batches.
+
+For PDF sources the extractor also classifies headings, footnotes and margin notes, merges
+paragraphs that continue across pages, repairs end-of-line hyphenation, and detects the
+reference list (kept verbatim in `WORK/references.json` - it is not translated and is
+re-emitted unchanged in the final PDF, matching academic convention).
 
 ### 2. Translate batch by batch
 
@@ -43,14 +55,24 @@ When many batches remain, work through them in a loop or script rather than aski
 
 ```bash
 python3 scripts/check_progress.py WORK             # must report 100 %
+
+# EPUB source:
 python3 scripts/build_epub.py WORK BOOK.parallel.epub --lang zh-CN --title "中文书名"
+# PDF source:
+python3 scripts/build_pdf.py  WORK ARTICLE.parallel.pdf --lang zh-CN --title "中文标题"
 ```
 
-- `--title` prepends the translated title to the book metadata ("中文书名 / Original Title"). Omit if unknown.
-- `--layout translation-only` hides the source text instead of showing both.
-- `--allow-missing` builds a partial book (useful for a preview of chapter 1 before committing to the whole book).
+Both builders accept the same translations format and the same options:
 
-Hand the resulting `.epub` to the user. It opens in Apple Books, Kindle (after conversion), Calibre, KOReader, etc.
+- `--title` prepends the translated title (EPUB: to the book metadata; PDF: as the title block on page 1).
+- `--layout translation-only` hides the source text instead of showing both.
+- `--allow-missing` builds a partial document (useful for a preview of chapter 1 before committing to the whole book).
+
+`build_pdf.py` typesets a fresh document (original in gray above each translation, headings with
+the original as a small subtitle, footnotes and margin notes styled apart, the reference list
+re-emitted verbatim at the end, PDF bookmarks generated from the headings). Hand the resulting
+file to the user: the EPUB opens in Apple Books, Calibre, KOReader, etc.; the PDF prints and
+annotates directly.
 
 ## Translation rules (apply to every segment)
 
@@ -86,13 +108,19 @@ You are a professional translator rendering the source text accurately and fluen
 ## Quality checks before delivering
 
 - `check_progress.py` reports 100 % and no problems.
-- Spot-check the first chapter: every source paragraph has a translation directly below it, images and captions are intact, chapter list in the reader is unchanged.
-- Segment count in `manifest.json` roughly matches the paragraph count of the book; if it is suspiciously low (< 1 per page) the EPUB probably uses unusual markup – see `references/edge-cases.md`.
+- EPUB: spot-check the first chapter - every source paragraph has a translation directly below
+  it, images and captions are intact, chapter list in the reader is unchanged.
+- PDF: spot-check the first pages - the title block is right, paragraphs that continued across
+  source pages were merged (no mid-sentence pairs), the footnote and margin-note styling looks
+  sane, and the reference list appears once, untranslated, near the end.
+- Segment count in `manifest.json` roughly matches the paragraph count of the source; if it is
+  suspiciously low (< 1 per page) see `references/edge-cases.md`.
 
 ## Files
 
-- `scripts/extract_segments.py` – unpack + segment + write batches
+- `scripts/extract_segments.py` – unpack + segment + write batches (EPUB and PDF sources)
 - `scripts/check_progress.py` – progress / validation / next batch
-- `scripts/build_epub.py` – insert translations + rebuild EPUB
+- `scripts/build_epub.py` – insert translations + rebuild EPUB (EPUB sources)
+- `scripts/build_pdf.py` – typeset translations into a parallel PDF (PDF sources)
 - `references/translation-style.md` – fuller style guide (read when the book is literary or when the user asks about tone)
-- `references/edge-cases.md` – fixed-layout EPUBs, DRM, scanned books, footnotes, vertical CJK, very large books
+- `references/edge-cases.md` – DRM, scanned books, footnotes, vertical CJK, very large books, PDF-specific limits
