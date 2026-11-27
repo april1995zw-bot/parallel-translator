@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_pdf.py - Step 3 of the epub-parallel-translator workflow for PDF sources.
+build_pdf.py - Step 3 of the parallel-translator workflow for PDF sources.
 
 Reads translations/*.json from WORKDIR (the same format build_epub.py uses)
 and typesets a parallel-text PDF: each source paragraph is set in gray above

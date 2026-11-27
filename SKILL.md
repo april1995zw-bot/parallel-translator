@@ -1,9 +1,9 @@
 ---
-name: epub-parallel-translator
+name: parallel-translator
 description: Translate a foreign-language EPUB ebook or PDF document into a paragraph-by-paragraph parallel-text edition - EPUB sources produce a parallel EPUB, PDF sources produce a parallel PDF (source paragraph on top, translation directly below, all headings and structure preserved). Default target language is Simplified Chinese (zh-CN); any source language is supported. Use when the user gives you an .epub or .pdf file (or asks how to) and wants it translated, made bilingual, or turned into a side-by-side / 对照 reading edition.
 ---
 
-# EPUB Parallel Translator
+# Parallel Translator
 
 Turn `book.epub` into `book.parallel.epub`, or `article.pdf` into `article.parallel.pdf`, where every
 paragraph is followed by its translation. The scripts handle all the unpacking, segmentation,

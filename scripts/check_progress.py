@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-check_progress.py - Step 2 helper of the epub-parallel-translator workflow.
+check_progress.py - Step 2 helper of the parallel-translator workflow.
 
 Reports which batches are translated, which are missing, and validates that
 every translation file only contains known segment ids with non-empty text.

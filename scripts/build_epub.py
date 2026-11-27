@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_epub.py - Step 3 of the epub-parallel-translator workflow.
+build_epub.py - Step 3 of the parallel-translator workflow.
 
 Reads translations/*.json from WORKDIR, inserts each translation directly
 below its source block (source on top, translation underneath, same tag),
@@ -30,7 +30,7 @@ XHTML_NS = "http://www.w3.org/1999/xhtml"
 OPF_NS = "http://www.idpf.org/2007/opf"
 DC_NS = "http://purl.org/dc/elements/1.1/"
 CSS_NAME = "parallel-translation.css"
-CSS = """/* added by epub-parallel-translator */
+CSS = """/* added by parallel-translator */
 .pt-translation { margin-top: 0.15em; margin-bottom: 0.9em; color: #3a3a3a; }
 .pt-translation-inline { display: block; margin-top: 0.15em; color: #3a3a3a; }
 h1.pt-translation, h2.pt-translation, h3.pt-translation,

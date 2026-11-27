@@ -1,4 +1,4 @@
-# epub-parallel-translator
+# parallel-translator
 
 **把任何外语 EPUB 电子书，翻译成“原文在上、译文在下”逐段对照的 EPUB。保留全部图片、章节、目录和排版。**
 
@@ -20,14 +20,14 @@ Figure 1. Original caption
 **Claude Code**
 
 ```bash
-git clone https://github.com/april1995zw-bot/epub-parallel-translator ~/.claude/skills/epub-parallel-translator
+git clone https://github.com/april1995zw-bot/parallel-translator ~/.claude/skills/parallel-translator
 ```
-Then in Claude Code: *“Use the epub-parallel-translator skill to translate ~/Books/some-book.epub into Chinese.”*
+Then in Claude Code: *“Use the parallel-translator skill to translate ~/Books/some-book.epub (or ~/Papers/article.pdf) into Chinese.”*
 
 **Other agents / manual**
 
 ```bash
-git clone https://github.com/april1995zw-bot/epub-parallel-translator
+git clone https://github.com/april1995zw-bot/parallel-translator
 pip install lxml
 ```
 Paste the repo path (or the raw `SKILL.md` URL) to your agent and ask it to follow the skill.

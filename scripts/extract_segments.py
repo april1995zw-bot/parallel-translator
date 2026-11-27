@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-extract_segments.py - Step 1 of the epub-parallel-translator workflow.
+extract_segments.py - Step 1 of the parallel-translator workflow.
 
 Accepts either an .epub or a .pdf source and writes small JSON batches that a
 translator (human or LLM) can work through one at a time.
